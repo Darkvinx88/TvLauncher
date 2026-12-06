@@ -21,6 +21,8 @@ A sleek, console-style application launcher for Windows and Linux with gamepad s
 - **System Menu** - Press `S` or `Start` button to access the system Menu
 - **Responsive Scaling** - Automatically adapts to any screen resolution (from 720p to 4K+)
 - **Gamepad Support** - Navigate with Xbox/PlayStation controllers or keyboard/Bluetooth TV Remotes
+- **Gamepad Mouse Mode** - Control the mouse and keyboard with your gamepad to use apps that have no controller or "10-foot" interface
+- **Gamepad On-Screen Keyboard** - A keyboard built for the gamepad, available in mouse mode
 - **Mouse/Touch Support** - Navigate with mouse or touch controls
 - **Automatic Image Downloads** - Fetches 16:9 cover art from SteamGridDB
 - **Smart Program Scanner** - Automatically detects installed applications with proper icon extraction
@@ -30,8 +32,7 @@ A sleek, console-style application launcher for Windows and Linux with gamepad s
 - **Customizable Controls** - Remap any keyboard key or remote button to your liking
 - **Parental Control System** - Lock the Launcher with a PIN code
 - **Streaming Video Wallpapers** - Projectivy Overflight-style animated backgrounds, streamed directly (no permanent download)
-- **Movable Launcher Layout** - The carousel can now be shifted vertically to leave room for video wallpapers 
-- **Auto-hiding Bottom Bar** - The system button bar (Restart/Sleep/Shutdown/Close) stays hidden off-screen at rest and slides in only when you navigate down to it
+
 
 ## Screenshots
 
@@ -42,6 +43,10 @@ A sleek, console-style application launcher for Windows and Linux with gamepad s
 <img width="1920" height="1080" alt="Screenshot (484)" src="https://github.com/user-attachments/assets/ba0fcca7-3907-4a26-b752-a46fb4449818" />
 
 *Key Mapper*
+
+<img width="1920" height="1080" alt="Screenshot (547)" src="https://github.com/user-attachments/assets/ee298aaa-fb0b-439e-8b3c-b3a2a82dbd7c" />
+
+*Gamepad Mode Keyboard*
 
 <img width="1920" height="1080" alt="Screenshot (482)" src="https://github.com/user-attachments/assets/ca9dfbfb-8171-4063-af7c-07a1e82787f0" />
 
@@ -84,6 +89,9 @@ https://github.com/user-attachments/assets/c06e22da-7dd1-4599-bb2a-81425312517c
   - Cached results for instant loading
   - Proper icon extraction from executables
   - Alphabetically sorted display
+  - Filters out uninstallers, updaters, installers, redistributables, drivers and helper executables
+  - Merges duplicate entries and cleans version numbers and architecture tags from names
+  - "Show other entries" button to reveal anything the filters hid
 - **Edit & Delete** - Manage your app library easily
 
 ### Automatic Image Management
@@ -91,6 +99,49 @@ https://github.com/user-attachments/assets/c06e22da-7dd1-4599-bb2a-81425312517c
 - **Manual Download Button** - Download covers for existing apps at any time
 - **Smart Auto-download Logic** - Automatically fetches images when adding apps
 - **Local Image Support** - Use your own custom images
+
+## Gamepad Mouse Mode
+
+Some apps (browsers, media players, emulator front-ends, etc.) have no controller support or "10-foot" interface. Gamepad Mouse Mode lets you control the mouse and keyboard with your gamepad so you can use them from the couch.
+
+- **Off by default:** hold `LT + RT` for 1.5 seconds to turn it on or off while an app is running. An on-screen notification confirms the change
+- **Remembered per app:** apps with native gamepad support never get doubled input, and apps that need the mouse start ready to use
+- **Cross-platform:** works natively on Windows. On Linux it works on both X11 and Wayland (Wayland support is experimental)
+
+### Mouse Mode Controls
+| Button | Action |
+|--------|--------|
+| `Left Stick` | Move cursor |
+| `LT` (hold) | Slow, precision cursor movement |
+| `Right Stick` | Scroll vertically and horizontally |
+| `A` or `RT` | Left click (hold to drag) |
+| `B` | Right click |
+| `X` | Esc |
+| `Y` | Open the On-Screen Keyboard |
+| `LB` | Back |
+| `RB` | Space (play/pause) |
+| `Start` | Enter |
+| `D-Pad` | Arrow keys (with auto-repeat) |
+| `LT + RT` (hold 1.5s) | Turn mouse mode on/off |
+| `Select + B` | Close the foreground app (Alt+F4) |
+
+### Gamepad On-Screen Keyboard
+Press `Y` in mouse mode to open a keyboard built for the gamepad, with letters, numbers, symbols, Shift, Space, Enter and Backspace.
+
+| Button | Action |
+|--------|--------|
+| `D-Pad / Left Stick` | Select a key |
+| `A` | Type the selected key |
+| `X` | Delete (Backspace) |
+| `Y` | Toggle Shift |
+| `B` | Close the keyboard |
+
+## Web Apps (PWA)
+
+Progressive Web Apps are detected by the Program Scanner and listed as separate entries. They open in their own app window instead of the plain browser.
+
+- **Windows:** PWAs installed from Brave, Chrome and Edge are detected
+- **Linux:** PWAs are found whether the browser is installed natively, as a Flatpak or as a Snap, and also when the shortcut lives only on the Desktop
   
 ## Video Wallpapers
 
@@ -101,7 +152,7 @@ TV Launcher supports animated, streaming video wallpapers in the style of Projec
   - Video quality (1080p, 1080p HDR, 4K, 4K HDR, or automatic/adaptive)
   - Rotation interval (change video every N minutes)
   - Mute/audio toggle
-  - Category filters (leave empty to include all categories)
+  - Category filters (leave empty to include all categories). The list is built from the tags of the loaded catalogue, so it always matches what the videos actually contain
   - Custom catalogue URL, with a one-click "restore default" option
   - Catalogue refresh and link validation, plus a "Test/Try video" button to preview instantly
 - **Vertical layout shift:** with video wallpapers enabled, the launcher carousel can be moved vertically to leave clean space for the video, similar to Projectivy Launcher on Android TV
@@ -117,24 +168,54 @@ TV Launcher supports animated, streaming video wallpapers in the style of Projec
 - **Quick Actions** - Restart, Sleep, Shutdown, or Close launcher
 
 
-### New in Version 1.5
+### New in Version 1.6
 
 - **Added**
 
-  - **Microsoft Store (UWP) App Support**
-     - The program scanner now detects apps installed from the Microsoft Store and lists them alongside classic desktop programs, so they can be added to the launcher with a single selection
-     - Store apps get their icon automatically, read from the app's own manifest and cached in `%APPDATA%\TVLauncher\uwp_icons`, so it keeps working after the app updates itself
-     - Store apps can also be added manually by entering their `shell:AppsFolder\...` path in the Add/Edit App dialog
+  - **Gamepad Mouse Mode**
+     - The gamepad can now control the mouse and keyboard, so apps without a controller or "10-foot" interface can be used from the couch
+     - Left stick moves the cursor, hold LT for slow precision movement, right stick scrolls vertically and horizontally
+     - A or RT = left click (hold to drag), B = right click, X = Esc, LB = Back, RB = Space (play/pause), Start = Enter, D-pad = arrow keys with auto-repeat
+     - Turned off by default: hold LT + RT for 1.5 seconds to turn it on or off while an app is running, with an on-screen notification
+     - The choice is remembered per app, so apps with native gamepad support never get doubled input and apps that need the mouse start ready to use
+     
+
+  - **Gamepad On-Screen Keyboard**
+     - Press Y in mouse mode to open a keyboard built for the gamepad, with letters, numbers, symbols, Shift, Space, Enter and Backspace
+     - D-pad or left stick selects a key, A types it, X deletes, Y toggles Shift, B closes
+
+  - **Windows and Linux Support for Gamepad Mouse Mode**
+     - Works natively on Windows
+     - On Linux it works on both X11 and Wayland (Wayland support is experimental)
+
+  - **Web App (PWA) support**
+     - Windows: PWAs installed from Brave, Chrome and Edge are detected and listed as separate entries, and open their own app window instead of the plain browser
+     - Linux: PWAs are found whether the browser is installed natively, as a Flatpak or as a Snap, and also when the shortcut lives only on the Desktop
 
 - **Fixed**
 
-  - Program Scanner no longer errors out on systems where the `ProgramFiles` environment variable is undefined
-  - The scanner's cached results now display PNG icons correctly, not only icons extracted from `.exe` files
+  - **Program Scanner (Windows and Linux)**
+     - Uninstallers, updaters, installers, redistributables, drivers and other helper executables are no longer listed as apps
+     - Duplicate entries pointing to the same program are merged, and version numbers and architecture tags are removed from names
+     - Registry entries that pointed to a wrong executable (e.g. a setup file instead of the real app) are now discarded
+     - If a program is not present in the list simply press "show other entries" and it will be found
 
-  - Applies to Windows builds (Store apps are a Windows-only feature)
+  - **Program Scanner (Linux)**
+     - Shortcuts placed on the Desktop are now scanned too and keep their launch arguments (e.g. DuckStation in Big Picture mode)
+     - Flatpak and Snap shortcuts, locations and subfolders are now scanned
+     - Entries are now filtered using the `.desktop` categories: system settings, monitors and package managers are hidden, while media, games and web browsers come first
+
+  - **Video Wallpaper**
+     - Categories now follow the catalog's own tags and the list in the Video Wallpaper settings is built from the tags of the loaded catalog so it always matches what the videos actually contain
+
+  - **Search Widget**
+     - The search widget now renders properly when a video wallpaper is selected
+
+  - Applies to Windows and Linux builds
 
 - **Note**
-  - Run a new scan (↻) after updating, since the existing scanner cache does not contain Store apps yet
+  - Run a new scan (↻) after updating, since the existing scanner cache does not contain the "other entries" list or web apps yet
+
 
            
 ## Requirements
@@ -283,8 +364,11 @@ or edit the .desktop file
 | `RB/R1` | Toggle Reorder Mode |
 | `start` | Open Settings Menu |
 | `LT\L2+Dpad ↑/↓` | Volume up/down |
+| `LT+RT (hold 1.5s)` | Toggle Gamepad Mouse Mode (while an app is running) |
+| `Back+Start (hold 1s)` | Emergency exit: return to the launcher |
+| `Back+B` | Close the foreground app (Alt+F4) |
 
-
+See [Gamepad Mouse Mode](#gamepad-mouse-mode) for the full list of mouse mode controls.
 
 
 **Customizing Controls**
@@ -315,6 +399,7 @@ All controls can be remapped! Here's how:
    - Wait for the scan to complete (may take a minute on first run)
    - Results are cached for instant loading next time
    - Select programs to add
+   - If a program is missing, press "show other entries"
    - Click "Add Selected"
    - Images download automatically in background
   
@@ -350,6 +435,12 @@ All controls can be remapped! Here's how:
    - Navigate to "🎮 Key Remapper"
    - Remap any key to your preference
    - Changes apply instantly
+
+10. **Use Gamepad Mouse Mode (Optional)**
+    - Launch an app that has no controller support
+    - Hold `LT + RT` for 1.5 seconds to turn mouse mode on
+    - Move the cursor with the left stick, click with `A`, open the On-Screen Keyboard with `Y`
+    - Hold `Back + Start` for 1 second to return to the launcher at any time
           
    
 ### Using Categories
@@ -479,6 +570,12 @@ A persistent banner will also be present in the settings menu if an update is av
   sudo usermod -a -G input $USER
   # Log out and back in
   ```
+
+### Gamepad Mouse Mode Issues
+- Mouse mode is off by default: hold `LT + RT` for 1.5 seconds while an app is running to turn it on
+- If an app receives doubled input, turn mouse mode off for that app (the choice is remembered per app)
+- **Linux (Wayland):** support is experimental. If the cursor or keyboard input does not work, try an X11 session
+
 ### Video Wallpaper Not Working / mpv not available:
 ```bash
 sudo apt install libmpv2   # or libmpv1 on older Ubuntu/Mint versions
@@ -510,6 +607,8 @@ Check the console for the specific error shown in the Video Wallpaper dialog sta
 - First scan may take 1-2 minutes
 - Results are cached in `scanner_cache_*.json`
 - Click refresh button (↻) to force rescan
+- If a program is not in the list, press "show other entries"
+- After updating to 1.6, run a new scan to get web apps (PWA) and the "other entries" list
 - **Windows:** Ensure `pywin32` is installed for icon extraction
 
 ### Scaling Issues
@@ -564,6 +663,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## Known Issues
 
 - **Windows:** Some executables may need administrator privileges
+- **Linux (Wayland):** Gamepad Mouse Mode support is experimental
 - **All:** Background images should be high resolution (1920x1080+) for best results
 
 
