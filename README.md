@@ -365,8 +365,7 @@ or edit the .desktop file
 | `start` | Open Settings Menu |
 | `LT\L2+Dpad ↑/↓` | Volume up/down |
 | `LT+RT (hold 1.5s)` | Toggle Gamepad Mouse Mode (while an app is running) |
-| `Back+Start (hold 1s)` | Emergency exit: return to the launcher |
-| `Back+B` | Close the foreground app (Alt+F4) |
+| `Select+B` | Close the foreground app (Alt+F4) |
 
 See [Gamepad Mouse Mode](#gamepad-mouse-mode) for the full list of mouse mode controls.
 
