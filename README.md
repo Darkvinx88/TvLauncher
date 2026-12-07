@@ -133,8 +133,8 @@ Press `Y` in mouse mode to open a keyboard built for the gamepad, with letters, 
 | `D-Pad / Left Stick` | Select a key |
 | `A` | Type the selected key |
 | `X` | Delete (Backspace) |
-| `Y` | Toggle Shift |
-| `B` | Close the keyboard |
+| `Y` | Open and Close the keyboard |
+
 
 ## Web Apps (PWA)
 
