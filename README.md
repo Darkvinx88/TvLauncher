@@ -182,7 +182,7 @@ TV Launcher supports animated, streaming video wallpapers in the style of Projec
 
   - **Gamepad On-Screen Keyboard**
      - Press Y in mouse mode to open a keyboard built for the gamepad, with letters, numbers, symbols, Shift, Space, Enter and Backspace
-     - D-pad or left stick selects a key, A types it, X deletes, Y toggles Shift, B closes
+     - D-pad or left stick selects a key, A types it, X deletes, Y opens and closes it
 
   - **Windows and Linux Support for Gamepad Mouse Mode**
      - Works natively on Windows
