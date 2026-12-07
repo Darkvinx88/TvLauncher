@@ -23,8 +23,10 @@ from modules.search_widget import QuickSearchWidget
 from modules.joystick_notification import show_joystick_connected, show_joystick_disconnected
 from modules.program_scanner import ProgramScanner, ProgramScanDialog
 from modules.uwp_support import is_uwp_path, launch_uwp, UWPProcessTracker
+from modules.pwa_support import build_command, PWAWindowTracker
 from modules.settings_menu import SettingsMenu
 from modules.window_manager import WindowManager
+from modules.gamepad_mouse import GamepadMouse
 from modules.mouse_touch_manager import integrate_mouse_touch
 from modules.sound_effects import SoundManager
 from modules.key_remapper import KeyMapper
@@ -506,6 +508,7 @@ class TVLauncher(QMainWindow):
         add_category_joystick_support(self)
         
         self.window_manager = WindowManager(self)
+        self.gamepad_mouse = GamepadMouse(self, self.joystick_manager)
         screen = QApplication.primaryScreen().geometry()
         self.settings_menu.setGeometry(screen.width(), 0, self.settings_menu.width(), screen.height())
         self.settings_menu.menu_closed.connect(self.on_settings_closed)
@@ -1163,6 +1166,11 @@ class TVLauncher(QMainWindow):
             }
             if not isinstance(clean_app['icon'], str):
                 clean_app['icon'] = clean_app['path']
+            if app.get('args'):
+                clean_app['args'] = str(app['args'])
+                clean_app['pwa'] = bool(app.get('pwa'))
+            if 'gamepad_mouse' in app:
+                clean_app['gamepad_mouse'] = bool(app['gamepad_mouse'])   # joypad->mouse per-app
             clean_apps.append(clean_app)
         
         config_data = {
@@ -1173,6 +1181,7 @@ class TVLauncher(QMainWindow):
             'tile_glow': self.config_data.get('tile_glow', True),
             'sound_effects': self.config_data.get('sound_effects', False),
             'fullscreen': self.config_data.get('fullscreen', True),
+            'gamepad_mouse_default': self.config_data.get('gamepad_mouse_default', False),
             'show_weather': self.config_data.get('show_weather', False),
             'carousel_vertical_position': self.config_data.get('carousel_vertical_position', 50),
         }
@@ -1785,6 +1794,9 @@ class TVLauncher(QMainWindow):
             'icon': app_data.get('icon', ''),
             'category': self.category_manager.get_default_category()
         }
+        if app_data.get('args'):
+            clean_app_data['args'] = app_data['args']
+            clean_app_data['pwa'] = bool(app_data.get('pwa'))
         if isinstance(clean_app_data['icon'], QPixmap):
             clean_app_data['icon'] = app_data.get('path', '')
         self.apps.append(clean_app_data)
@@ -1857,6 +1869,12 @@ class TVLauncher(QMainWindow):
         dialog = EditAppDialog(self.apps[self.current_index], self, scaling=self.scaling)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             app_data = dialog.get_app_data()
+            old_app = self.apps[self.current_index]
+            if old_app.get('args') and app_data.get('path') == old_app.get('path'):
+                app_data['args'] = old_app['args']          # l'editor non conosce 'args': li conserva
+                app_data['pwa'] = old_app.get('pwa', False)
+            if 'gamepad_mouse' in old_app:
+                app_data['gamepad_mouse'] = old_app['gamepad_mouse']   # l'editor non lo conosce: lo conserva
             if app_data['name'] and app_data['path']:
                 self.apps[self.current_index] = app_data
                 self.save_config()
@@ -1901,12 +1919,22 @@ class TVLauncher(QMainWindow):
                 launch_uwp(app['path'])
                 self.uwp_tracker = UWPProcessTracker(app['path'])
                 pid_text = "UWP"
+            elif app.get('args'):
+                # PWA (o app con argomenti): niente shell, comando costruito a parte
+                tracker = PWAWindowTracker(app['name'], app['path']) if app.get('pwa') else None
+                process = subprocess.Popen(build_command(app))
+                if tracker:
+                    self.uwp_tracker = tracker      # stessa interfaccia is_finished()
+                    pid_text = "PWA"
+                else:
+                    self.launched_process = process.pid
+                    pid_text = process.pid
             else:
                 process = subprocess.Popen(app['path'], shell=True)
                 self.launched_process = process.pid
                 pid_text = process.pid
             self.disable_inputs()
-            self.window_manager.on_app_launch()
+            self.window_manager.on_app_launch(app)
             if hasattr(self, 'video_wallpaper_manager'):
                 self.video_wallpaper_manager.pause_for_app_focus()
             self.process_check_timer = QTimer()
@@ -2075,6 +2103,8 @@ class TVLauncher(QMainWindow):
             self.cover_download_worker.wait(1000)
         if hasattr(self, 'clock_timer') and self.clock_timer:
             self.clock_timer.stop()
+        if hasattr(self, 'gamepad_mouse'):
+            self.gamepad_mouse.cleanup()
         if hasattr(self, 'joystick_manager'):
             self.joystick_manager.cleanup()
         cleanup_weather_widget(self)
